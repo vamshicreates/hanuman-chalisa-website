@@ -54,11 +54,11 @@ const flameTex = glowTexture([[0, 'rgba(255,255,230,1)'], [0.2, 'rgba(255,220,12
 const dotTex = glowTexture([[0, 'rgba(255,255,255,1)'], [0.5, 'rgba(255,255,255,0.9)'], [1, 'rgba(255,255,255,0)']], 64);
 
 /* ---------------- materials ---------------- */
-const skinMat = new THREE.MeshPhysicalMaterial({ color: 0xd4501c, roughness: 0.45, metalness: 0.12, clearcoat: 0.35, clearcoatRoughness: 0.4, envMapIntensity: 0.6 });
-const faceMat = skinMat.clone(); faceMat.color.set(0xe0662a);
+const skinMat = new THREE.MeshPhysicalMaterial({ color: 0xb97c5a, roughness: 0.55, metalness: 0.02, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 0.6 });
+const faceMat = skinMat.clone(); faceMat.color.set(0xc48566);
 const goldMat = new THREE.MeshStandardMaterial({ color: 0xe9b04c, metalness: 1, roughness: 0.26, envMapIntensity: 1.2 });
-const clothMat = new THREE.MeshStandardMaterial({ color: 0xf2a31a, roughness: 0.62, side: THREE.DoubleSide, envMapIntensity: 0.5 });
-const sashMat = new THREE.MeshStandardMaterial({ color: 0xa8241a, roughness: 0.55, side: THREE.DoubleSide, envMapIntensity: 0.5 });
+const clothMat = new THREE.MeshStandardMaterial({ color: 0xe6dfd0, roughness: 0.8, side: THREE.DoubleSide, envMapIntensity: 0.5 });
+const sashMat = new THREE.MeshStandardMaterial({ color: 0xa63a3c, roughness: 0.7, side: THREE.DoubleSide, envMapIntensity: 0.5 });
 const stoneMat = new THREE.MeshStandardMaterial({ color: 0x4a2a1a, roughness: 0.85, envMapIntensity: 0.3 });
 const lotusMat = new THREE.MeshPhysicalMaterial({ color: 0xe58f78, roughness: 0.4, sheen: 1, sheenColor: new THREE.Color(0xffd2b0), envMapIntensity: 0.5 });
 const copperMat = new THREE.MeshStandardMaterial({ color: 0x8a4a22, metalness: 0.85, roughness: 0.4, envMapIntensity: 0.8 });
@@ -120,124 +120,167 @@ const bellBody = lathe([[0, 0], [0.12, 0], [0.2, -0.1], [0.27, -0.4], [0.38, -0.
 bellBody.position.y = -0.8; bellPivot.add(bellBody);
 bellPivot.add(blob(0.07, V(0, -1.55, 0), null, goldMat));
 
-/* ---------------- pedestal ---------------- */
+/* ---------------- pedestal: a rough rock ---------------- */
 const pedestal = new THREE.Group(); scene.add(pedestal);
-pedestal.add(lathe([[0, -2.2], [2.7, -2.2], [2.7, -1.75], [2.45, -1.7], [2.45, -1.3], [2.2, -1.25], [0, -1.25]], stoneMat, 64));
-pedestal.add(ring(2.6, 0.05, V(0, -1.72, 0), Math.PI / 2, goldMat));
-const petalGeo = new THREE.SphereGeometry(1, 20, 12);
-for (let layer = 0; layer < 2; layer++) {
-  const n = layer ? 14 : 16;
-  for (let i = 0; i < n; i++) {
-    const a = (i + layer * 0.5) / n * Math.PI * 2;
-    const p = new THREE.Mesh(petalGeo, lotusMat);
-    const r = layer ? 1.55 : 1.95;
-    p.scale.set(0.42, 0.16, 0.85);
-    p.position.set(Math.sin(a) * r, layer ? -0.45 : -0.85, Math.cos(a) * r);
-    p.rotation.set(0, a, 0);
-    p.rotateX(layer ? -0.75 : -0.45);
-    pedestal.add(p);
+{
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x5a4e48, roughness: 0.95, flatShading: true, envMapIntensity: 0.25 });
+  const rock = lathe([[0, -2.2], [3.55, -2.2], [3.5, -1.5], [3.3, -0.7], [3.05, -0.12], [2.75, 0.05], [0, 0.05]], rockMat, 22);
+  const p = rock.geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z);
+    if (r < 2.6 || y < -2.1) continue; // keep the standing surface flat
+    const n = Math.sin(x * 2.3 + y * 3.1) * Math.cos(z * 2.7 - y * 1.9) * 0.16;
+    const k = 1 + n / r;
+    p.setXYZ(i, x * k, y + n * 0.5, z * k);
   }
+  rock.geometry.computeVertexNormals();
+  pedestal.add(rock);
 }
-pedestal.add(lathe([[0, -1.25], [1.6, -1.25], [1.75, -0.6], [1.85, -0.05], [1.8, 0.05], [0, 0.05]], goldMat, 64));
 
 /* ---------------- Hanumanji ---------------- */
 const hanuman = new THREE.Group(); scene.add(hanuman);
 const H = hanuman;
+const hairMat = new THREE.MeshStandardMaterial({ color: 0x241611, roughness: 0.75, envMapIntensity: 0.4 });
+const furMat = new THREE.MeshStandardMaterial({ color: 0xa9765a, roughness: 0.8, envMapIntensity: 0.3 });
+const tuftMat = new THREE.MeshStandardMaterial({ color: 0x8a6a58, roughness: 0.95, flatShading: true, envMapIntensity: 0.2 });
+const lipMat = new THREE.MeshStandardMaterial({ color: 0x8a3a30, roughness: 0.5 });
 
-// legs
+// legs in a wide, grounded stance
 [-1, 1].forEach(s => {
-  H.add(seg(V(0.45 * s, 3.0, 0), V(0.58 * s, 1.55, 0.1), 0.46, 0.36, skinMat));
-  H.add(seg(V(0.58 * s, 1.55, 0.1), V(0.62 * s, 0.32, 0.05), 0.34, 0.24, skinMat));
-  H.add(blob(0.3, V(0.64 * s, 0.17, 0.3), [0.9, 0.5, 1.5], skinMat));
-  H.add(ring(0.27, 0.06, V(0.62 * s, 0.42, 0.05), Math.PI / 2, goldMat)); // anklet
+  const hip = V(0.5 * s, 3.25, 0), knee = V(0.88 * s, 1.75, 0.12), ankle = V(1.05 * s, 0.38, 0);
+  H.add(seg(hip, knee, 0.5, 0.38, skinMat));
+  H.add(seg(knee, ankle, 0.36, 0.25, skinMat));
+  H.add(blob(0.34, V(0.9 * s, 1.15, -0.12), [0.9, 1.5, 0.9], skinMat)); // calf
+  H.add(blob(0.32, V(1.1 * s, 0.2, 0.32), [0.95, 0.5, 1.6], skinMat)); // foot
+  H.add(seg(V(1.03 * s, 0.5, 0), V(1.01 * s, 0.72, 0), 0.3, 0.3, goldMat, false)); // anklet
+  H.add(ring(0.3, 0.05, V(1.03 * s, 0.5, 0), Math.PI / 2, goldMat));
+  // baggy dhoti leg, gathered below the knee
+  H.add(seg(hip, V(0.9 * s, 1.55, 0.12), 0.66, 0.6, clothMat));
+  H.add(ring(0.5, 0.07, V(0.92 * s, 1.42, 0.12), Math.PI / 2, goldMat));
 });
-// dhoti
-H.add(lathe([[0.98, 3.62], [1.06, 3.3], [1.16, 2.8], [1.24, 2.3], [1.2, 1.95], [1.12, 1.7]], clothMat, 48));
-const pleat = new THREE.Mesh(new THREE.BoxGeometry(0.36, 2.2, 0.06), sashMat); pleat.position.set(0, 2.45, 1.12); pleat.rotation.x = -0.06; H.add(pleat);
-H.add(ring(1.0, 0.11, V(0, 3.58, 0), Math.PI / 2, goldMat)); // belt
-H.add(blob(0.16, V(0, 3.55, 1.04), [1, 1, 0.5], jewelMat));
-// torso
-const torso = lathe([[0.98, 3.55], [0.96, 3.9], [1.04, 4.4], [1.22, 4.9], [1.32, 5.2], [1.18, 5.48], [0.62, 5.7], [0.36, 5.8]], skinMat, 48);
-torso.scale.z = 0.72; H.add(torso);
-[-1, 1].forEach(s => H.add(blob(0.52, V(0.46 * s, 5.0, 0.5), [1, 0.72, 0.5], skinMat)));
-H.add(blob(0.5, V(0, 4.15, 0.52), [1.2, 0.9, 0.35], skinMat)); // abdomen
-[-1, 1].forEach(s => H.add(blob(0.5, V(1.32 * s, 5.32, 0), null, skinMat)));
-H.add(seg(V(0, 5.7, 0), V(0, 6.05, 0.05), 0.34, 0.3, skinMat));
-// sacred thread (janeu)
-H.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-1.0, 5.55, 0.25), V(-0.55, 5.15, 0.82), V(0.1, 4.5, 0.9), V(0.7, 3.85, 0.78), V(0.95, 3.6, 0.5)]), 40, 0.028, 6), whiteMat));
-// necklaces
-H.add(ring(0.5, 0.06, V(0, 5.72, 0.12), Math.PI / 2 - 0.35, goldMat));
+const hipCloth = lathe([[1.02, 3.75], [1.12, 3.45], [1.2, 3.0], [1.05, 2.6], [0.6, 2.45]], clothMat, 40);
+hipCloth.scale.z = 0.82; H.add(hipCloth);
+// red sash: a band round the hips and two hanging drapes
+const sashBand = ring(1.1, 0.2, V(0, 3.38, 0), Math.PI / 2, sashMat); sashBand.scale.set(1, 0.82, 1.5); sashBand.rotation.y = 0; sashBand.rotation.z = 0.12; H.add(sashBand);
 {
-  const garland = new THREE.CatmullRomCurve3([V(-0.9, 5.6, 0.3), V(-0.6, 4.9, 0.78), V(0, 4.45, 0.92), V(0.6, 4.9, 0.78), V(0.9, 5.6, 0.3)]);
-  const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }), 46);
-  const m = new THREE.Matrix4(); const cols = [0xf5a623, 0xff7a1a, 0xffd34d];
-  for (let i = 0; i < 46; i++) { m.makeTranslation(garland.getPointAt(i / 45)); beads.setMatrixAt(i, m); beads.setColorAt(i, new THREE.Color(cols[i % 3])); }
-  H.add(beads);
+  const d1 = new THREE.Mesh(new THREE.BoxGeometry(0.62, 2.0, 0.08), sashMat); d1.position.set(-0.55, 2.35, 0.98); d1.rotation.set(-0.08, 0, 0.14); H.add(d1);
+  const d2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.5, 0.08), sashMat); d2.position.set(-0.2, 2.55, 1.04); d2.rotation.set(-0.05, 0, -0.08); H.add(d2);
+  const d3 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.08), new THREE.MeshStandardMaterial({ color: 0xd9662a, roughness: 0.6, side: THREE.DoubleSide })); d3.position.set(-0.2, 1.75, 0.9); d3.rotation.set(0.1, 0, 0.1); H.add(d3);
 }
-// head
-H.add(blob(0.64, V(0, 6.48, 0), [1, 1.02, 0.95], faceMat));
-H.add(blob(0.4, V(0, 6.22, 0.46), [1.15, 0.82, 0.85], faceMat)); // muzzle
-H.add(blob(0.2, V(0, 6.05, 0.62), [1.3, 0.45, 0.6], skinMat)); // jaw (hanu)
-H.add(seg(V(-0.36, 6.7, 0.48), V(0.36, 6.7, 0.48), 0.09, 0.09, faceMat)); // brow
+// broad gold belt and buckle
+{
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(1.03, 1.06, 0.36, 40, 1, true), goldMat); belt.position.y = 3.78; belt.scale.z = 0.8; H.add(belt);
+  H.add(blob(0.42, V(0, 3.78, 0.84), [1.1, 0.9, 0.3], goldMat));
+  H.add(blob(0.3, V(-0.55, 3.78, 0.74), [1, 0.8, 0.3], goldMat)); H.add(blob(0.3, V(0.55, 3.78, 0.74), [1, 0.8, 0.3], goldMat));
+  H.add(blob(0.12, V(0, 3.78, 0.97), [1, 1, 0.5], jewelMat));
+}
+// torso
+const torso = lathe([[0.98, 3.75], [0.94, 4.05], [1.02, 4.45], [1.26, 4.95], [1.44, 5.3], [1.32, 5.56], [0.72, 5.8], [0.4, 5.9]], skinMat, 48);
+torso.scale.z = 0.7; H.add(torso);
 [-1, 1].forEach(s => {
-  H.add(blob(0.11, V(0.22 * s, 6.55, 0.52), [1, 0.85, 0.6], whiteMat));
-  H.add(blob(0.055, V(0.22 * s, 6.55, 0.585), null, darkMat));
-  H.add(blob(0.2, V(0.64 * s, 6.48, 0), [0.45, 1, 0.8], faceMat)); // ears
-  H.add(ring(0.12, 0.035, V(0.68 * s, 6.18, 0.02), 0, goldMat)); // kundal
-  H.add(blob(0.05, V(0.12 * s, 6.3, 0.83), null, darkMat)); // nostrils
+  H.add(blob(0.62, V(0.54 * s, 5.14, 0.5), [1.05, 0.72, 0.52], skinMat)); // pecs
+  H.add(blob(0.05, V(0.6 * s, 4.98, 0.82), null, lipMat));
+  H.add(blob(0.6, V(1.52 * s, 5.42, 0), [1, 0.95, 0.95], skinMat)); // deltoids
+  H.add(blob(0.45, V(0.75 * s, 5.72, -0.05), [1.3, 0.6, 0.9], skinMat)); // traps
+  for (let r = 0; r < 3; r++) H.add(blob(0.21, V(0.21 * s, 4.62 - r * 0.31, 0.66 - r * 0.012), [1, 0.72, 0.5], skinMat)); // abs
+  H.add(blob(0.3, V(0.8 * s, 4.35, 0.32), [0.6, 1.3, 0.8], skinMat)); // obliques
 });
-const tilak = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.26, 0.04), new THREE.MeshStandardMaterial({ color: 0xffe9c8, emissive: 0x553311 }));
-tilak.position.set(0, 6.9, 0.56); tilak.rotation.x = -0.35; H.add(tilak);
-const tilakDot = blob(0.05, V(0, 6.8, 0.6), null, jewelMat); H.add(tilakDot);
-// crown (mukut)
-H.add(lathe([[0.58, 6.86], [0.64, 7.1], [0.55, 7.45], [0.38, 7.85], [0.16, 8.25], [0.05, 8.45], [0, 8.5]], goldMat));
-H.add(ring(0.61, 0.07, V(0, 6.92, 0), Math.PI / 2, goldMat));
-for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.45; H.add(blob(0.07, V(Math.sin(a) * 0.62, 7.1, Math.cos(a) * 0.62), null, jewelMat)); }
-H.add(blob(0.09, V(0, 8.55, 0), null, jewelMat));
-const crownHalo = ring(0.95, 0.04, V(0, 7.3, -0.45), 0, goldMat); H.add(crownHalo);
+H.add(seg(V(0, 5.75, 0), V(0.03, 6.1, 0.06), 0.38, 0.34, skinMat));
+// necklaces
+H.add(ring(0.56, 0.09, V(0, 5.78, 0.1), Math.PI / 2 - 0.4, goldMat));
+{
+  const chain = new THREE.CatmullRomCurve3([V(-0.72, 5.72, 0.2), V(-0.48, 5.3, 0.74), V(0, 4.92, 0.86), V(0.48, 5.3, 0.74), V(0.72, 5.72, 0.2)]);
+  H.add(new THREE.Mesh(new THREE.TubeGeometry(chain, 40, 0.055, 8), goldMat));
+  H.add(blob(0.17, V(0, 4.86, 0.88), [1, 1.2, 0.5], goldMat)); H.add(blob(0.07, V(0, 4.86, 0.97), null, jewelMat));
+  const chain2 = new THREE.CatmullRomCurve3([V(-0.6, 5.74, 0.3), V(-0.3, 5.5, 0.72), V(0, 5.38, 0.8), V(0.3, 5.5, 0.72), V(0.6, 5.74, 0.3)]);
+  H.add(new THREE.Mesh(new THREE.TubeGeometry(chain2, 30, 0.07, 8), goldMat));
+}
 
-// right arm: abhaya mudra (blessing)
-H.add(seg(V(-1.38, 5.3, 0), V(-1.78, 4.3, 0.28), 0.36, 0.3, skinMat));
-H.add(seg(V(-1.78, 4.3, 0.28), V(-1.62, 5.3, 0.68), 0.29, 0.23, skinMat));
-H.add(blob(0.25, V(-1.6, 5.65, 0.72), [1.1, 1.5, 0.45], skinMat)); // palm
-H.add(blob(0.09, V(-1.38, 5.5, 0.78), [1, 1.6, 1], skinMat)); // thumb
-H.add(ring(0.34, 0.06, V(-1.6, 4.9, 0.12), Math.PI / 2 + 0.3, goldMat)); // armband
-H.add(ring(0.25, 0.05, V(-1.63, 5.25, 0.66), Math.PI / 2 + 0.4, goldMat)); // bracelet
-// left arm holding the gada
-H.add(seg(V(1.38, 5.3, 0), V(1.82, 4.3, 0.3), 0.36, 0.3, skinMat));
-H.add(seg(V(1.82, 4.3, 0.3), V(1.35, 4.65, 0.88), 0.29, 0.23, skinMat));
-H.add(blob(0.27, V(1.3, 4.7, 0.95), [1.1, 1, 1], skinMat)); // fist
-H.add(ring(0.34, 0.06, V(1.62, 4.9, 0.12), Math.PI / 2 - 0.3, goldMat));
-// gada (mace)
+// left arm (viewer's right): held away from the body, fist clenched
+{
+  const sh = V(1.52, 5.4, 0), el = V(2.05, 4.2, 0.05), wr = V(2.2, 3.2, 0.36);
+  H.add(seg(sh, el, 0.44, 0.34, skinMat)); H.add(blob(0.4, V(1.82, 4.82, 0.12), [0.9, 1.3, 1], skinMat)); // bicep
+  H.add(seg(el, wr, 0.35, 0.26, skinMat));
+  H.add(blob(0.31, V(2.24, 2.92, 0.42), [1, 1.05, 0.95], skinMat)); // fist
+  H.add(seg(V(1.68, 5.02, 0.02), V(1.8, 4.75, 0.03), 0.46, 0.43, goldMat, false)); H.add(blob(0.1, V(1.9, 4.9, 0.44), null, jewelMat)); // armband
+  H.add(seg(V(2.11, 3.8, 0.2), V(2.19, 3.28, 0.34), 0.36, 0.31, goldMat, false)); // bracer
+}
+// right arm (viewer's left): gripping the gada that stands on the rock
+const gripAt = V(-1.82, 3.5, 0.78);
+{
+  const sh = V(-1.52, 5.4, 0), el = V(-2.0, 4.3, 0.18);
+  H.add(seg(sh, el, 0.44, 0.34, skinMat)); H.add(blob(0.4, V(-1.8, 4.86, 0.14), [0.9, 1.3, 1], skinMat));
+  H.add(seg(el, gripAt, 0.35, 0.26, skinMat));
+  H.add(blob(0.31, gripAt, [1.1, 0.9, 1.1], skinMat));
+  H.add(seg(V(-1.68, 5.02, 0.02), V(-1.8, 4.75, 0.05), 0.46, 0.43, goldMat, false));
+  H.add(seg(V(-1.96, 4.05, 0.33), V(-1.87, 3.72, 0.62), 0.36, 0.31, goldMat, false));
+}
+// gada (mace), head resting on the rock
 const gada = new THREE.Group(); H.add(gada);
 {
-  const a = V(1.25, 3.6, 1.05), b = V(1.6, 6.3, -0.15);
-  gada.add(seg(a, b, 0.09, 0.09, goldMat, false));
-  const head = lathe([[0, -0.75], [0.25, -0.7], [0.5, -0.45], [0.62, -0.1], [0.62, 0.1], [0.5, 0.45], [0.25, 0.7], [0, 0.75]], goldMat, 32);
-  const dir = b.clone().sub(a).normalize();
-  head.position.copy(b).add(dir.clone().multiplyScalar(0.5));
-  head.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
-  gada.add(head);
-  for (let i = 0; i < 3; i++) { const r = ring(0.6 - Math.abs(i - 1) * 0.16, 0.04, V(0, (i - 1) * 0.34, 0), Math.PI / 2, jewelMat); head.add(r); }
-  const tip = blob(0.14, V(0, 0.9, 0), null, goldMat); head.add(tip);
-  gada.add(blob(0.13, a, null, goldMat));
+  const base = V(-2.3, 0.95, 1.0), top = V(-1.74, 3.95, 0.72);
+  const dir = top.clone().sub(base).normalize();
+  gada.add(seg(base, top, 0.13, 0.11, goldMat, false));
+  const head = lathe([[0, -0.92], [0.2, -0.9], [0.3, -0.78], [0.62, -0.6], [0.86, -0.2], [0.88, 0.1], [0.72, 0.5], [0.42, 0.74], [0.26, 0.82], [0.3, 0.92], [0.2, 1.0], [0, 1.0]], goldMat, 36);
+  head.position.copy(base); head.quaternion.setFromUnitVectors(V(0, 1, 0), dir); gada.add(head);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; const rib = new THREE.Mesh(new THREE.TorusGeometry(0.87, 0.035, 6, 24, Math.PI), goldMat); rib.rotation.set(0, a, Math.PI / 2); rib.scale.set(0.95, 1, 1); head.add(rib); }
+  [1.35, 1.75, 2.15].forEach(d => { const k = blob(0.2, base.clone().addScaledVector(dir, d), [1, 0.7, 1], goldMat); k.quaternion.setFromUnitVectors(V(0, 1, 0), dir); gada.add(k); });
+  const fin = lathe([[0, 0], [0.2, 0.05], [0.24, 0.2], [0.12, 0.42], [0, 0.5]], goldMat, 20); fin.position.copy(top); fin.quaternion.setFromUnitVectors(V(0, 1, 0), dir); gada.add(fin);
 }
-// tail curling up behind
+
+// head: turned to his left and lifted, as if looking at the horizon
+const head = new THREE.Group(); head.position.set(0.03, 6.55, 0.08); head.rotation.set(-0.16, 0.5, 0); H.add(head);
 {
-  const pts = [V(0, 3.2, -0.75), V(0.5, 2.5, -1.3), V(1.6, 2.3, -1.55), V(2.5, 3.3, -1.45), V(2.75, 5.0, -1.2), V(2.5, 6.6, -1.0), V(1.9, 7.75, -0.9), V(1.2, 8.0, -0.85), V(0.95, 7.45, -0.75)];
+  const hb = (r, x, y, z, sc, m) => { const b = blob(r, V(x, y, z), sc, m); head.add(b); return b; };
+  hb(0.62, 0, 0, 0, [1, 1.05, 0.98], faceMat); // skull
+  hb(0.66, 0, 0.02, -0.2, [1.08, 1.1, 0.95], hairMat); // hair behind
+  hb(0.5, 0, -0.32, 0.12, [1.2, 0.85, 0.95], hairMat); // beard
+  hb(0.4, 0, -0.2, 0.44, [1.12, 0.8, 0.9], faceMat); // muzzle
+  hb(0.2, 0, -0.33, 0.7, [1.5, 0.22, 0.5], lipMat); // mouth
+  hb(0.13, 0, -0.08, 0.8, [1.3, 0.8, 0.7], faceMat); // nose
+  head.add(seg(V(-0.36, 0.2, 0.5), V(0.36, 0.2, 0.5), 0.085, 0.085, hairMat)); // brow
+  [-1, 1].forEach(s => {
+    hb(0.1, 0.23 * s, 0.07, 0.53, [1.1, 0.75, 0.6], whiteMat);
+    hb(0.055, 0.235 * s, 0.07, 0.585, null, darkMat);
+    hb(0.19, 0.63 * s, 0, 0.02, [0.45, 1, 0.8], faceMat); // ear
+    hb(0.09, 0.66 * s, -0.3, 0.05, [1, 1.5, 1], goldMat); hb(0.07, 0.66 * s, -0.48, 0.05, null, goldMat); // earring
+    hb(0.04, 0.09 * s, -0.1, 0.9, null, darkMat);
+    // long hair falling to the shoulders
+    head.add(seg(V(0.5 * s, -0.1, -0.3), V(0.72 * s, -0.95, -0.28), 0.34, 0.2, hairMat));
+    // crown side fins
+    hb(0.26, 0.56 * s, 0.62, -0.02, [0.35, 1.3, 0.9], goldMat);
+  });
+  hb(0.4, 0, -0.75, -0.42, [1.6, 1.3, 0.6], hairMat); // hair on the back
+  const tk = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.04), jewelMat); tk.position.set(0, 0.33, 0.56); tk.rotation.x = -0.35; head.add(tk);
+  [-1, 1].forEach(s => { const w = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.2, 0.04), whiteMat); w.position.set(0.09 * s, 0.33, 0.55); w.rotation.set(-0.35, 0, -0.25 * s); head.add(w); });
+  // crown
+  const crown = lathe([[0.6, 0.36], [0.7, 0.44], [0.68, 0.62], [0.74, 0.7], [0.6, 0.84], [0.52, 1.02], [0.56, 1.08], [0.4, 1.2], [0.3, 1.34], [0.34, 1.4], [0.16, 1.52], [0.08, 1.66], [0, 1.7]], goldMat, 40);
+  head.add(crown);
+  hb(0.3, 0, 0.72, 0.6, [1, 1.35, 0.35], goldMat); hb(0.09, 0, 0.74, 0.7, null, jewelMat);
+  for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.5; if (i === 3) continue; hb(0.06, Math.sin(a) * 0.7, 0.54, Math.cos(a) * 0.7, null, jewelMat); }
+  hb(0.1, 0, 1.76, 0, null, goldMat);
+}
+
+// tail sweeping out to his right and curling up, with a tuft
+{
+  const pts = [V(0, 3.3, -0.7), V(-0.9, 2.3, -1.3), V(-2.3, 1.55, -1.45), V(-3.5, 2.0, -1.3), V(-4.05, 3.3, -1.1), V(-3.85, 4.6, -0.95), V(-3.2, 5.15, -0.9)];
   const curve = new THREE.CatmullRomCurve3(pts);
   const T = 140, R = 14;
   const g = new THREE.TubeGeometry(curve, T, 0.17, R, false);
   const pos = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i <= T; i++) {
-    const c = curve.getPointAt(i / T), s = 1.3 - 0.75 * (i / T);
+    const c = curve.getPointAt(i / T), s = 1.35 - 0.6 * (i / T);
     for (let j = 0; j <= R; j++) { const k = i * (R + 1) + j; v.fromBufferAttribute(pos, k).sub(c).multiplyScalar(s).add(c); pos.setXYZ(k, v.x, v.y, v.z); }
   }
   g.computeVertexNormals();
-  H.add(new THREE.Mesh(g, skinMat));
-  H.add(blob(0.13, pts[pts.length - 1], null, skinMat));
+  H.add(new THREE.Mesh(g, furMat));
+  const end = pts[pts.length - 1];
+  for (let i = 0; i < 9; i++) {
+    const t = new THREE.Mesh(new THREE.IcosahedronGeometry(0.34 - i * 0.015, 1), tuftMat);
+    t.position.set(end.x + 0.25 + Math.sin(i * 2.4) * 0.28 + i * 0.05, end.y + 0.1 + Math.cos(i * 1.7) * 0.25, end.z + Math.sin(i * 1.1) * 0.2);
+    t.scale.set(1.2, 0.9, 0.9); H.add(t);
+  }
 }
-hanuman.scale.setScalar(1);
 
 /* ---------------- lights ---------------- */
 scene.add(new THREE.HemisphereLight(0xffc89a, 0x2a0e06, 0.55));
@@ -257,18 +300,17 @@ scene.add(embers);
 
 /* ---------------- collision shape of the idol ---------------- */
 function bodyEllipse(y) {
-  if (y > 8.5 || y < 0.05) return null;
-  if (y > 7.0) { const r = 0.62 * (1 - (y - 7) / 1.5) + 0.05; return [r, r]; }
-  if (y > 5.85) return [0.7, 0.75];
-  if (y > 4.2) return [1.9, 0.85];
-  if (y > 3.5) return [1.2, 0.8];
-  if (y > 1.7) return [1.2, 1.2];
-  return [0.95, 0.55];
+  if (y > 8.3 || y < 0.05) return null;
+  if (y > 7.0) { const r = 0.7 * (1 - (y - 7) / 1.4) + 0.05; return [r, r]; }
+  if (y > 5.9) return [0.8, 0.85];
+  if (y > 4.2) return [2.15, 0.85];
+  if (y > 3.5) return [1.35, 0.85];
+  if (y > 1.5) return [1.6, 0.95];
+  return [1.4, 0.6];
 }
 function groundAt(r) {
-  if (r < 1.8) return 0.05;
-  if (r < 2.2) return -0.6;
-  if (r < 2.7) return -1.72;
+  if (r < 2.8) return 0.05;
+  if (r < 3.3) return -0.7;
   return -2.2;
 }
 
@@ -313,7 +355,7 @@ const kalash = new THREE.Group();
 }
 kalash.position.set(-0.8, 9.7, 0.2); kalash.visible = false; scene.add(kalash);
 let milkOn = 0, milkCursor = 0, wet = 0;
-const skinBase = new THREE.Color(0xd4501c), skinWet = new THREE.Color(0xf0a982);
+const skinBase = new THREE.Color(0xb97c5a), skinWet = new THREE.Color(0xf3e3d6);
 function offerMilk() {
   milkOn = 6.5; kalash.visible = true; pourSound(6.5); press('milk', true);
   say('Ksheer abhishekam: milk is being offered to Hanumanji', 6500);
@@ -368,10 +410,10 @@ for (let i = 0; i < 11; i++) {
   g.add(lathe([[0, 0], [0.22, 0.02], [0.3, 0.12], [0.06, 0.14], [0, 0.14]], new THREE.MeshStandardMaterial({ color: 0x9a4a20, roughness: 0.7 }), 20));
   const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
   fl.position.y = 0.32; fl.scale.set(0.3, 0.5, 1); g.add(fl);
-  g.position.set(Math.sin(a) * 3.4, -2.2, Math.cos(a) * 3.4);
+  g.position.set(Math.sin(a) * 4.3, -2.2, Math.cos(a) * 4.3);
   scene.add(g); diyas.push({ g, fl, on: false, t: 0 });
 }
-const diyaLights = [-0.9, 0, 0.9].map(a => { const l = new THREE.PointLight(0xff9a40, 0, 0, 2); l.position.set(Math.sin(a) * 3.4, -1.7, Math.cos(a) * 3.4); scene.add(l); return l; });
+const diyaLights = [-0.9, 0, 0.9].map(a => { const l = new THREE.PointLight(0xff9a40, 0, 0, 2); l.position.set(Math.sin(a) * 4.3, -1.7, Math.cos(a) * 4.3); scene.add(l); return l; });
 let diyasLit = false, diyaLevel = 0;
 function toggleDiyas() {
   diyasLit = !diyasLit; press('diya', diyasLit);
@@ -408,6 +450,7 @@ function resize() {
   const ty = narrow ? LOOK.y + 0.6 : LOOK.y - 0.9;
   camera.position.set(0, ty + 1.4, dist);
   camera.lookAt(LOOK.x, ty, LOOK.z);
+  if (narrow) camera.clearViewOffset(); else camera.setViewOffset(w, h, -w * 0.07, 0, w, h); // leave room for the title on the left
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize); resize();
@@ -449,8 +492,8 @@ function step(dt, time) {
     if (milkOn <= 0) { kalash.visible = false; press('milk', false); }
   } else wet = Math.max(0, wet - dt * 0.06);
   skinMat.color.copy(skinBase).lerp(skinWet, wet * 0.18);
-  skinMat.clearcoat = 0.35 + wet * 0.65; skinMat.clearcoatRoughness = 0.4 - wet * 0.35;
-  faceMat.color.set(0xe0662a).lerp(skinWet, wet * 0.16); faceMat.clearcoat = skinMat.clearcoat; faceMat.clearcoatRoughness = skinMat.clearcoatRoughness;
+  skinMat.clearcoat = 0.25 + wet * 0.75; skinMat.clearcoatRoughness = 0.4 - wet * 0.35;
+  faceMat.color.set(0xc48566).lerp(skinWet, wet * 0.16); faceMat.clearcoat = skinMat.clearcoat; faceMat.clearcoatRoughness = skinMat.clearcoatRoughness;
 
   for (let i = 0; i < MILK; i++) {
     if (milkLife[i] <= 0) continue;
