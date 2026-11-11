@@ -35,7 +35,7 @@ def page(path, title, desc, body, body_class="inner", extra_head="", scripts="")
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="{root}assets/img/favicon.svg" type="image/svg+xml">
 {FONTS}
-<link rel="stylesheet" href="{root}assets/css/style.css">
+<link rel="stylesheet" href="{root}assets/css/style.css?v=4">
 {extra_head}
 </head>
 <body class="{body_class} s-hi">
@@ -52,7 +52,7 @@ def page(path, title, desc, body, body_class="inner", extra_head="", scripts="")
 <span class="mantra">Siyavar Ramachandra ki jai. Pavanasut Hanuman ki jai.</span>
 <span>Built by <a href="https://vamshicreates.tech" rel="noopener">Vamshi Creates</a></span>
 </div></footer>
-<script src="{root}assets/js/site.js"></script>
+<script src="{root}assets/js/site.js?v=4"></script>
 {scripts}
 </body>
 </html>'''
@@ -63,14 +63,15 @@ def page(path, title, desc, body, body_class="inner", extra_head="", scripts="")
 
 # ---------- icons for the puja tray ----------
 INK = "#3A1A0F"
+def _petals(n, rx, ry, cy, fill, extra=""):
+    return "".join(f'<ellipse cx="16" cy="{cy}" rx="{rx}" ry="{ry}" fill="{fill}" {extra} transform="rotate({i*360/n:.0f} 16 16)"/>' for i in range(n))
 ICONS = {
- "milk": f'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 9h12l-1.5 3c3 1.5 4.5 4 4.5 7.5C24 24.5 20.5 28 16 28s-8-3.5-8-8.5c0-3.5 1.5-6 4.5-7.5z" fill="{INK}"/><path d="M8 7.5h14" stroke="{INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M12 19c1.5 1.5 6.5 1.5 8 0" stroke="#F7E6C4" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="26" cy="6" r="1.6" fill="#fff"/><circle cx="27.5" cy="10" r="1.1" fill="#fff"/></svg>',
- "flowers": f'<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="{INK}">' + "".join(f'<ellipse cx="16" cy="9" rx="3.4" ry="5.5" transform="rotate({a} 16 16)"/>' for a in range(0, 360, 45)) + '</g><circle cx="16" cy="16" r="3.6" fill="#E4561C"/></svg>',
- "aarti": f'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4c3 4 4.5 6.5 4.5 9a4.5 4.5 0 0 1-9 0C11.5 10.5 13 8 16 4z" fill="#E4561C"/><path d="M16 9.5c1.3 2 2 3 2 4a2 2 0 0 1-4 0c0-1 .7-2 2-4z" fill="#FFE08A"/><path d="M5 20h22c-1 4-5.5 6-11 6S6 24 5 20z" fill="{INK}"/><path d="M16 26v3" stroke="{INK}" stroke-width="2.4" stroke-linecap="round"/></svg>',
- "diya": f'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 5c2 3 3 4.6 3 6.3a3 3 0 0 1-6 0c0-1.7 1-3.3 3-6.3z" fill="#E4561C"/><path d="M3 17c3 0 6 1 9 1h12c2 0 4-1 5-2-1 6-6.5 10-13 10S4.5 23 3 17z" fill="{INK}"/></svg>',
- "bell": f'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v3" stroke="{INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M16 6c-5 0-7.5 4-7.5 9v5L6 24h20l-2.5-4v-5c0-5-2.5-9-7.5-9z" fill="{INK}"/><circle cx="16" cy="27" r="2.4" fill="{INK}"/></svg>',
+ "rose": '<svg viewBox="0 0 32 32" aria-hidden="true">' + _petals(5, 6, 7, 10, "#B3122E") + '<circle cx="16" cy="16" r="6.5" fill="#D81E3A"/><path d="M16 11.5c3 0 4.5 2 4.5 4.5S18.5 20.5 16 20.5 12 18.5 12 16.5s1.5-3 3.5-3 2.5 1.2 2.5 2.5-1 2-2 2" stroke="#7A0A1E" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>',
+ "white": '<svg viewBox="0 0 32 32" aria-hidden="true">' + _petals(5, 5, 7.5, 8.5, "#FFFFFF", 'stroke="#C9B9A0" stroke-width=".6"') + '<circle cx="16" cy="16" r="3.2" fill="#F5C518"/></svg>',
+ "jasmine": '<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(-5 -4) scale(.75)">' + _petals(6, 2.6, 6, 9, "#FFFDF4", 'stroke="#BFB38F" stroke-width=".6"') + '<circle cx="16" cy="16" r="2" fill="#E8DFA8"/></g><g transform="translate(13 11) scale(.6)">' + _petals(6, 2.6, 6, 9, "#FFFDF4", 'stroke="#BFB38F" stroke-width=".7"') + '<circle cx="16" cy="16" r="2" fill="#E8DFA8"/></g><ellipse cx="9" cy="25" rx="2" ry="3.4" fill="#F6F0D6" stroke="#BFB38F" stroke-width=".5"/><ellipse cx="25" cy="7" rx="1.7" ry="3" fill="#F6F0D6" stroke="#BFB38F" stroke-width=".5" transform="rotate(30 25 7)"/></svg>',
+ "marigold": '<svg viewBox="0 0 32 32" aria-hidden="true">' + _petals(14, 3, 7, 9.5, "#E8730C") + _petals(10, 2.6, 5, 11.5, "#F5A623") + '<circle cx="16" cy="16" r="3.4" fill="#C45A06"/></svg>',
 }
-OFFERS = [("milk", "Milk"), ("flowers", "Flowers"), ("aarti", "Aarti"), ("diya", "Diya"), ("bell", "Bell")]
+OFFERS = [("rose", "Rose"), ("white", "White flowers"), ("jasmine", "Jasmine"), ("marigold", "Marigold")]
 
 # ---------- HOME ----------
 def build_home():
@@ -90,12 +91,18 @@ def build_home():
         verses.append(f'<li class="verse {kind}" id="v{i}" data-i="{i}" aria-label="{label}"><span class="num">{num}</span><p class="orig">{lines}</p><p class="meaning">{e(meaning)}</p></li>')
     intro = "".join(verses[:2]); body40 = "".join(verses[2:42]); close = verses[42]
     body = f'''
-<section class="puja" aria-label="Digital puja">
-  <canvas id="scene" aria-label="A 3D statue of Lord Hanuman on a lotus pedestal. Use the offering buttons below to perform puja."></canvas>
-  <div class="webgl-fallback" id="fallback"><p>Your browser could not start the 3D puja. You can still read and listen to the Hanuman Chalisa below.</p></div>
-  <div class="puja-title"><h1>Jai Hanuman</h1><p>Offer milk, flowers and aarti to Hanumanji, then recite the Chalisa.</p></div>
-  <p class="puja-status" id="status" aria-live="polite"></p>
-  <div class="tray" role="group" aria-label="Offerings">{tray}</div>
+<section class="puja" aria-label="Offer flowers to Hanumanji">
+  <div class="puja-title"><h1>Jai Hanuman</h1><p>Know the greatness of Sri Hanuman Ji, his story and his journey with this website.</p></div>
+  <div class="altar">
+    <figure class="frame">
+      <div class="frame-in">
+        <img src="assets/img/hanuman.jpg" srcset="assets/img/hanuman-sm.jpg 368w, assets/img/hanuman.jpg 736w" sizes="(max-width:600px) 70vw, 420px" width="736" height="1307" alt="Lord Hanuman standing on a rock, holding his golden gada, wearing a gold crown and ornaments">
+        <canvas id="petals" aria-hidden="true"></canvas>
+      </div>
+    </figure>
+    <p class="puja-status" id="status" aria-live="polite"></p>
+    <div class="tray" role="group" aria-label="Offer flowers">{tray}</div>
+  </div>
   <a class="scroll-cue" href="#chalisa">Scroll to the Chalisa</a>
 </section>
 
@@ -131,10 +138,10 @@ def build_home():
   <audio id="audio" preload="metadata" src="assets/audio/hanuman-chalisa.mp3"></audio>
 </div>
 '''
-    head = '<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>'
-    scripts = '<script type="module" src="assets/js/puja.js"></script>\n<script src="assets/js/chalisa.js"></script>'
+    head = ''
+    scripts = '<script src="assets/js/flowers.js?v=4"></script>\n<script src="assets/js/chalisa.js?v=4"></script>'
     page("index.html", "Hanuman Chalisa: digital puja, lyrics and meaning",
-         "Offer milk, flowers and aarti to a 3D Hanumanji, then read the Hanuman Chalisa in Hindi, Telugu and English with the meaning of every verse.",
+         "Shower roses, jasmine, marigold and white flowers on Hanumanji, then read the Hanuman Chalisa in Hindi, Telugu and English with the meaning of every verse.",
          body, body_class="home", extra_head=head, scripts=scripts)
 
 # ---------- STORY ----------

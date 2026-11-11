@@ -49,31 +49,45 @@ p{margin:0 0 1em}
   .nav a{padding:12px 14px}
 }
 
-/* ---------- HOME: puja hero ---------- */
-.puja{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#FFE9CC 0%,#FFF6EC 45%,#FFFFFF 100%)}
-#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
-.puja-title{position:absolute;left:0;right:0;top:76px;text-align:center;pointer-events:none;padding:0 16px}
-@media (min-width:1000px){.puja-title{left:5vw;right:auto;top:50%;transform:translateY(-60%);text-align:left;max-width:min(30vw,420px);padding:0}}
-.puja-title h1{font-size:clamp(2.2rem,6vw,4.2rem);margin:0;text-shadow:0 2px 24px rgba(255,255,255,.9)}
-.puja-title p{margin:.4em 0 0;color:var(--chandan-dim);font-size:1.1rem;text-shadow:0 1px 10px rgba(255,255,255,.95)}
-.puja-status{position:absolute;left:0;right:0;bottom:150px;text-align:center;color:var(--marigold-ink);font-size:1.05rem;min-height:1.6em;pointer-events:none;text-shadow:0 1px 12px rgba(255,255,255,.95)}
-.tray{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;padding:12px 14px;border-radius:999px;background:rgba(255,255,255,.82);border:1px solid rgba(245,166,35,.45);box-shadow:0 8px 30px rgba(120,60,20,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:calc(100% - 24px)}
-.offer{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--chandan);font:inherit;font-size:.85rem;cursor:pointer;padding:2px 6px;min-width:62px}
-.offer .disc{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#F7D27A,#C98A2C 55%,#7A4A17);box-shadow:inset 0 -3px 8px rgba(0,0,0,.25),0 4px 12px rgba(120,60,20,.25);transition:transform .15s}
-.offer svg{width:30px;height:30px}
+/* ---------- HOME: framed darshan + flower offering ---------- */
+.puja{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:84px 16px 28px;background:radial-gradient(ellipse at 50% 42%,#FFE9CC 0%,#FFF6EC 45%,#FFFFFF 100%);overflow:hidden}
+.puja-title{text-align:center;margin-bottom:18px}
+.puja-title h1{font-size:clamp(2.2rem,6vw,4.2rem);margin:0}
+.puja-title p{margin:.4em 0 0;color:var(--chandan-dim);font-size:1.1rem}
+@media (min-width:1000px){
+  .puja-title{position:absolute;left:5vw;top:50%;transform:translateY(-50%);text-align:left;max-width:min(34vw,440px);margin:0}
+}
+.altar{display:flex;flex-direction:column;align-items:center}
+
+/* the golden frame */
+.frame{position:relative;margin:0;padding:22px;border-radius:10px;
+  background:linear-gradient(135deg,#8A5A17 0%,#F7D27A 18%,#B8862C 36%,#FDE7A6 52%,#A8741F 70%,#F2C862 86%,#8A5A17 100%);
+  box-shadow:0 24px 60px rgba(120,60,20,.28),0 4px 12px rgba(120,60,20,.2),inset 0 0 0 2px rgba(255,244,210,.75),inset 0 0 0 7px rgba(122,78,20,.35),inset 0 0 0 9px rgba(255,236,180,.6)}
+.frame::before{content:"";position:absolute;inset:4px;border-radius:8px;pointer-events:none;
+  background:
+    radial-gradient(circle at 14px 14px,#FFF2C4 0 4px,#C8902E 5px 9px,#FCE3A0 10px 12px,transparent 13px),
+    radial-gradient(circle at calc(100% - 14px) 14px,#FFF2C4 0 4px,#C8902E 5px 9px,#FCE3A0 10px 12px,transparent 13px),
+    radial-gradient(circle at 14px calc(100% - 14px),#FFF2C4 0 4px,#C8902E 5px 9px,#FCE3A0 10px 12px,transparent 13px),
+    radial-gradient(circle at calc(100% - 14px) calc(100% - 14px),#FFF2C4 0 4px,#C8902E 5px 9px,#FCE3A0 10px 12px,transparent 13px)}
+.frame::after{content:"";position:absolute;left:50%;top:-14px;width:46px;height:30px;transform:translateX(-50%);
+  background:radial-gradient(circle at 50% 35%,#C0102A 0 5px,transparent 6px),radial-gradient(ellipse at 50% 100%,#F7D27A 0 60%,transparent 62%),linear-gradient(#B8862C,#B8862C);
+  -webkit-mask:radial-gradient(ellipse 23px 30px at 50% 100%,#000 98%,transparent);mask:radial-gradient(ellipse 23px 30px at 50% 100%,#000 98%,transparent);filter:drop-shadow(0 2px 2px rgba(120,60,20,.3))}
+.frame-in{position:relative;height:min(64svh,620px);aspect-ratio:736/1307;overflow:hidden;border-radius:3px;
+  box-shadow:0 0 0 3px #7A4E14,0 0 0 5px #FDE7A6,0 0 0 7px #9A6A1E;background:#3a2a22}
+.frame-in img{display:block;width:100%;height:100%;object-fit:cover}
+#petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media (max-width:600px){.frame{padding:16px}.frame-in{height:min(58svh,560px)}}
+
+.puja-status{color:var(--marigold-ink);font-size:1.05rem;min-height:1.6em;margin:16px 0 4px;text-align:center}
+.tray{display:flex;gap:14px;padding:12px 18px;border-radius:999px;background:rgba(255,255,255,.85);border:1px solid rgba(245,166,35,.45);box-shadow:0 8px 30px rgba(120,60,20,.12)}
+.offer{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;color:var(--chandan);font:inherit;font-size:.9rem;cursor:pointer;padding:2px 4px;min-width:70px}
+.offer .disc{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FFF3D6,#F7D27A 55%,#C98A2C);box-shadow:inset 0 -3px 8px rgba(120,70,20,.25),0 4px 12px rgba(120,60,20,.22);transition:transform .15s}
+.offer svg{width:36px;height:36px}
 .offer:hover .disc{transform:translateY(-3px)}
 .offer:active .disc{transform:scale(.94)}
-.offer[aria-pressed=true] .disc{box-shadow:0 0 0 3px var(--sindoor),0 0 26px rgba(228,86,28,.7)}
-@media (max-width:560px){
-  .tray{gap:2px;padding:10px 8px;border-radius:24px}
-  .offer{min-width:0;padding:2px 3px;font-size:.75rem}
-  .offer .disc{width:48px;height:48px}
-  .offer svg{width:26px;height:26px}
-  .puja-status{bottom:130px}
-}
-.scroll-cue{position:absolute;right:22px;bottom:34px;color:var(--chandan-dim);font-size:.9rem;text-decoration:none}
+@media (max-width:480px){.tray{gap:4px;padding:10px 10px;border-radius:22px}.offer{min-width:0;font-size:.78rem}.offer .disc{width:50px;height:50px}.offer svg{width:30px;height:30px}}
+.scroll-cue{position:absolute;right:22px;bottom:28px;color:var(--chandan-dim);font-size:.9rem;text-decoration:none}
 @media (max-width:900px){.scroll-cue{display:none}}
-.webgl-fallback{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px}
 
 /* ---------- Chalisa ---------- */
 .chalisa{padding:72px 0 140px;background:linear-gradient(var(--garbha) 0,var(--garbha-2) 100%)}
