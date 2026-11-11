@@ -35,7 +35,7 @@ def page(path, title, desc, body, body_class="inner", extra_head="", scripts="")
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="{root}assets/img/favicon.svg" type="image/svg+xml">
 {FONTS}
-<link rel="stylesheet" href="{root}assets/css/style.css?v=5">
+<link rel="stylesheet" href="{root}assets/css/style.css?v=6">
 {extra_head}
 </head>
 <body class="{body_class} s-hi">
@@ -52,7 +52,7 @@ def page(path, title, desc, body, body_class="inner", extra_head="", scripts="")
 <span class="mantra">Siyavar Ramachandra ki jai. Pavanasut Hanuman ki jai.</span>
 <span>Built by <a href="https://vamshicreates.tech" rel="noopener">Vamshi Creates</a></span>
 </div></footer>
-<script src="{root}assets/js/site.js?v=5"></script>
+<script src="{root}assets/js/site.js?v=6"></script>
 {scripts}
 </body>
 </html>'''
@@ -131,7 +131,7 @@ def build_home():
 
 '''
     head = ''
-    scripts = '<script src="assets/js/flowers.js?v=5"></script>\n<script src="assets/js/chalisa.js?v=5"></script>'
+    scripts = '<script src="assets/js/flowers.js?v=6"></script>\n<script src="assets/js/chalisa.js?v=6"></script>'
     page("index.html", "Hanuman Chalisa: digital puja, lyrics and meaning",
          "Shower roses, jasmine, marigold and white flowers on Hanumanji, then read the Hanuman Chalisa in Hindi, Telugu and English with the meaning of every verse.",
          body, body_class="home", extra_head=head, scripts=scripts)
@@ -190,29 +190,110 @@ def build_temples():
          "A guide to famous Hanuman temples in India and abroad, including Bali, Sri Lanka, Nepal and Trinidad, with why you should visit each one.", body)
 
 # ---------- BLOG ----------
+BLOG_META = {
+    "devotion-without-ego": (
+        "Devotion",
+        "Lord Hanuman kneeling on a dark stone ledge, opening his chest to reveal Lord Rama and Mother Sita glowing inside his heart, with pearls and his golden gada beside him",
+    ),
+    "strength-and-humility": (
+        "Life lessons",
+        "Lord Hanuman standing calmly on a stone crag, lifting the glowing Sanjeevani-veined Dronagiri mountain peak in one palm while holding his golden gada",
+    ),
+    "how-to-recite-hanuman-chalisa": (
+        "Daily practice",
+        "Lord Hanuman seated in peaceful meditation holding a rudraksha mala before a lit brass diya, marigold and jasmine petals, a tied palm-leaf manuscript, and his golden gada",
+    ),
+    "why-hanuman-is-orange": (
+        "Sacred story",
+        "Lord Hanuman smeared head to toe in luminous vermilion-orange sindoor, holding a brass bowl of orange sindoor powder with jasmine and marigold flowers around his feet",
+    ),
+    "hanuman-the-scholar": (
+        "Wisdom & scripture",
+        "Lord Hanuman reading an open bound palm-leaf manuscript beneath a glowing golden Surya halo with his ornate golden gada resting beside him",
+    ),
+    "hanuman-the-chiranjeevi": (
+        "Immortality",
+        "An empty carved sacred seat draped in terracotta cloth with marigolds, an open manuscript, and a lit diya while Lord Hanuman stands behind in golden mist with folded hands",
+    ),
+}
+
 def build_blog():
-    links = "".join(
-        f'<li><a class="post-link" href="{slug}.html"><h2>{e(t)}</h2><p>{e(d)}</p><small>{m} min read</small></a></li>'
-        for slug, t, d, m, _ in BLOGS)
+    cards = []
+    for slug, t, d, m, _ in BLOGS:
+        label, alt = BLOG_META[slug]
+        cards.append(
+            f'<li class="post-card theme-{slug}">'
+            f'<a class="post-link" href="{slug}.html">'
+            f'<div class="post-media">'
+            f'<img src="../assets/img/blog/{slug}.jpg" srcset="../assets/img/blog/{slug}-sm.jpg 688w, ../assets/img/blog/{slug}.jpg 1376w" sizes="(max-width:760px) 100vw, 520px" width="1376" height="768" alt="{e(alt)}">'
+            f'</div>'
+            f'<div class="post-body">'
+            f'<div class="post-meta"><span class="post-tag">{e(label)}</span><small class="post-time">{m} min read</small></div>'
+            f'<h2>{e(t)}</h2>'
+            f'<p>{e(d)}</p>'
+            f'</div>'
+            f'</a>'
+            f'</li>'
+        )
+    links = "".join(cards)
     body = f'''
-<section class="page-hero"><div class="wrap">
+<section class="page-hero blog-hero"><div class="wrap">
   <p class="deva" lang="hi">हनुमान महिमा</p>
   <h1>The greatness of Hanumanji</h1>
   <p>Stories, meanings and lessons from the life of Hanuman.</p>
 </div></section>
-<section class="block"><div class="wrap"><ul class="posts">{links}</ul></div></section>'''
-    page("blog/index.html", "Blog: the greatness of Hanumanji", "Articles on Hanuman's devotion, strength, wisdom and the meaning of the Hanuman Chalisa.", body)
+<section class="block blog-grid-wrap"><div class="wrap"><ul class="posts">{links}</ul></div></section>'''
+    page(
+        "blog/index.html",
+        "Blog: the greatness of Hanumanji",
+        "Articles on Hanuman's devotion, strength, wisdom and the meaning of the Hanuman Chalisa.",
+        body,
+        body_class="inner blog-index",
+        extra_head=f'<meta property="og:image" content="{SITE_URL}/assets/img/blog/devotion-without-ego.jpg">',
+    )
     for slug, t, d, m, paras in BLOGS:
-        others = "".join(f'<li><a href="{s}.html">{e(tt)}</a></li>' for s, tt, *_ in BLOGS if s != slug)
+        label, alt = BLOG_META[slug]
+        others = "".join(
+            f'<li class="theme-{s}">'
+            f'<a class="more-card" href="{s}.html">'
+            f'<img src="../assets/img/blog/{s}-sm.jpg" width="688" height="384" alt="{e(BLOG_META[s][1])}" loading="lazy">'
+            f'<span class="more-info"><span class="post-tag">{e(BLOG_META[s][0])}</span><strong>{e(tt)}</strong></span>'
+            f'</a>'
+            f'</li>'
+            for s, tt, *_ in BLOGS if s != slug
+        )
         ps = "".join(f"<p>{e(p)}</p>" for p in paras)
-        body = f'''<article class="article">
-  <a class="back" href="index.html">← All articles</a>
-  <h1>{e(t)}</h1>
-  <p class="dek">{e(d)}</p>
-  {ps}
-  <div class="more"><h3>Read next</h3><ul>{others}</ul><p><a href="../index.html#chalisa">Recite the Hanuman Chalisa with meaning</a></p></div>
+        body = f'''<article class="article theme-{slug}">
+  <header class="article-band">
+    <div class="article-in">
+      <a class="back" href="index.html">← All articles</a>
+      <div class="article-meta"><span class="post-tag">{e(label)}</span><small class="post-time">{m} min read</small></div>
+      <h1>{e(t)}</h1>
+      <p class="dek">{e(d)}</p>
+      <figure class="article-figure">
+        <div class="article-frame">
+          <img src="../assets/img/blog/{slug}.jpg" srcset="../assets/img/blog/{slug}-sm.jpg 688w, ../assets/img/blog/{slug}.jpg 1376w" sizes="(max-width:820px) 100vw, 760px" width="1376" height="768" alt="{e(alt)}">
+        </div>
+      </figure>
+    </div>
+  </header>
+  <div class="article-prose">
+    {ps}
+    <div class="more">
+      <h3>Read next</h3>
+      <ul class="more-grid">{others}</ul>
+      <p class="chalisa-cta-wrap"><a class="chalisa-cta" href="../index.html#chalisa">Recite the Hanuman Chalisa with meaning</a></p>
+    </div>
+  </div>
 </article>'''
-        page(f"blog/{slug}.html", f"{t} | Jai Hanuman", d, body)
+        page(
+            f"blog/{slug}.html",
+            f"{t} | Jai Hanuman",
+            d,
+            body,
+            body_class=f"inner blog-article theme-{slug}",
+            extra_head=f'<meta property="og:image" content="{SITE_URL}/assets/img/blog/{slug}.jpg">',
+        )
 
 if __name__ == "__main__":
     build_home(); build_story(); build_temples(); build_blog()
