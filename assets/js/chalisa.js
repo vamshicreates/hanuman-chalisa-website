@@ -20,8 +20,9 @@
   mt.addEventListener('change', function () { setMeaning(mt.checked); });
   if (store('hc-meaning') === '0') setMeaning(false);
 
-  /* ---- audio player ---- */
+  /* ---- audio player (only when the page has one) ---- */
   var audio = document.getElementById('audio');
+  if (!audio) return;
   var playBtn = document.getElementById('playBtn');
   var icon = document.getElementById('playIcon');
   var seek = document.getElementById('seek');

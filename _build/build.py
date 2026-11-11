@@ -35,7 +35,7 @@ def page(path, title, desc, body, body_class="inner", extra_head="", scripts="")
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="{root}assets/img/favicon.svg" type="image/svg+xml">
 {FONTS}
-<link rel="stylesheet" href="{root}assets/css/style.css?v=4">
+<link rel="stylesheet" href="{root}assets/css/style.css?v=5">
 {extra_head}
 </head>
 <body class="{body_class} s-hi">
@@ -52,7 +52,7 @@ def page(path, title, desc, body, body_class="inner", extra_head="", scripts="")
 <span class="mantra">Siyavar Ramachandra ki jai. Pavanasut Hanuman ki jai.</span>
 <span>Built by <a href="https://vamshicreates.tech" rel="noopener">Vamshi Creates</a></span>
 </div></footer>
-<script src="{root}assets/js/site.js?v=4"></script>
+<script src="{root}assets/js/site.js?v=5"></script>
 {scripts}
 </body>
 </html>'''
@@ -128,18 +128,10 @@ def build_home():
   <p class="closing">Siyavar Ramachandra ki jai. Pavanasut Hanuman ki jai.</p>
 </section>
 
-<div class="player hidden" id="player">
-  <button class="play" id="playBtn" aria-label="Play Hanuman Chalisa"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
-  <div class="meta">
-    <div class="t" id="trackText">Hanuman Chalisa <small id="timeText"></small></div>
-    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek">
-  </div>
-  <label class="file" title="Play a Hanuman Chalisa recording from your device">Choose audio<input type="file" id="fileInput" accept="audio/*"></label>
-  <audio id="audio" preload="metadata" src="assets/audio/hanuman-chalisa.mp3"></audio>
-</div>
+
 '''
     head = ''
-    scripts = '<script src="assets/js/flowers.js?v=4"></script>\n<script src="assets/js/chalisa.js?v=4"></script>'
+    scripts = '<script src="assets/js/flowers.js?v=5"></script>\n<script src="assets/js/chalisa.js?v=5"></script>'
     page("index.html", "Hanuman Chalisa: digital puja, lyrics and meaning",
          "Shower roses, jasmine, marigold and white flowers on Hanumanji, then read the Hanuman Chalisa in Hindi, Telugu and English with the meaning of every verse.",
          body, body_class="home", extra_head=head, scripts=scripts)
