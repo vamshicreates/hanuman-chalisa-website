@@ -32,7 +32,7 @@ def page(path, title, desc, body, body_class="inner", extra_head="", scripts="")
 <meta name="description" content="{e(desc)}">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
-<meta name="theme-color" content="#1E0C08">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="{root}assets/img/favicon.svg" type="image/svg+xml">
 {FONTS}
 <link rel="stylesheet" href="{root}assets/css/style.css">

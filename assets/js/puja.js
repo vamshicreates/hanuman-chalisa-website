@@ -18,7 +18,7 @@ renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x1a0a06, 24, 42);
+scene.fog = new THREE.Fog(0xfff3e4, 24, 44);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 
@@ -93,12 +93,12 @@ function ring(r, tube, pos, rotX, mat) {
 
 /* ---------------- temple setting ---------------- */
 const temple = new THREE.Group(); scene.add(temple);
-const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ color: 0x2a140c, roughness: 0.6, metalness: 0.1, envMapIntensity: 0.4 }));
+const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ color: 0xf3e3cf, roughness: 0.7, metalness: 0.1, envMapIntensity: 0.4 }));
 floor.rotation.x = -Math.PI / 2; floor.position.y = -2.2; temple.add(floor);
 const floorGlow = new THREE.Mesh(new THREE.CircleGeometry(4.5, 48), new THREE.MeshBasicMaterial({ map: glowTexture([[0, 'rgba(255,150,60,0.35)'], [1, 'rgba(255,120,40,0)']]), transparent: true, depthWrite: false }));
 floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.y = -2.19; temple.add(floorGlow);
 
-const halo = new THREE.Mesh(new THREE.PlaneGeometry(11, 11), new THREE.MeshBasicMaterial({ map: haloTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+const halo = new THREE.Mesh(new THREE.PlaneGeometry(11, 11), new THREE.MeshBasicMaterial({ map: haloTexture(), transparent: true, depthWrite: false }));
 halo.position.set(0, 5.4, -2.6); temple.add(halo);
 const haloRing = ring(3.1, 0.07, V(0, 5.4, -2.4), 0, goldMat); temple.add(haloRing);
 const haloRing2 = ring(3.35, 0.035, V(0, 5.4, -2.4), 0, goldMat); temple.add(haloRing2);
@@ -283,7 +283,7 @@ const head = new THREE.Group(); head.position.set(0.03, 6.55, 0.08); head.rotati
 }
 
 /* ---------------- lights ---------------- */
-scene.add(new THREE.HemisphereLight(0xffc89a, 0x2a0e06, 0.55));
+scene.add(new THREE.HemisphereLight(0xfff0dd, 0x8a5a40, 0.9));
 const key = new THREE.DirectionalLight(0xffc489, 2.6); key.position.set(-5, 9, 9); scene.add(key);
 const rim = new THREE.DirectionalLight(0xff6a2a, 2.2); rim.position.set(4, 6, -8); scene.add(rim);
 const fill = new THREE.DirectionalLight(0xffa060, 0.7); fill.position.set(7, 2, 6); scene.add(fill);
@@ -295,7 +295,7 @@ const embGeo = new THREE.BufferGeometry();
 const embPos = new Float32Array(EMB * 3), embSpd = new Float32Array(EMB);
 for (let i = 0; i < EMB; i++) { embPos[i * 3] = (Math.random() - 0.5) * 16; embPos[i * 3 + 1] = Math.random() * 13 - 2; embPos[i * 3 + 2] = (Math.random() - 0.5) * 8 - 2; embSpd[i] = 0.15 + Math.random() * 0.35; }
 embGeo.setAttribute('position', new THREE.BufferAttribute(embPos, 3));
-const embers = new THREE.Points(embGeo, new THREE.PointsMaterial({ size: 0.09, map: dotTex, color: 0xffa040, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
+const embers = new THREE.Points(embGeo, new THREE.PointsMaterial({ size: 0.09, map: dotTex, color: 0xe4561c, transparent: true, opacity: 0.55, depthWrite: false }));
 scene.add(embers);
 
 /* ---------------- collision shape of the idol ---------------- */
@@ -399,7 +399,7 @@ function offerAarti() {
 }
 const SMOKE = 120; const smokePos = new Float32Array(SMOKE * 3).fill(-100); const smokeLife = new Float32Array(SMOKE);
 const smokeGeo = new THREE.BufferGeometry(); smokeGeo.setAttribute('position', new THREE.BufferAttribute(smokePos, 3));
-const smoke = new THREE.Points(smokeGeo, new THREE.PointsMaterial({ size: 0.35, map: dotTex, color: 0xcbb8a8, transparent: true, opacity: 0.18, depthWrite: false }));
+const smoke = new THREE.Points(smokeGeo, new THREE.PointsMaterial({ size: 0.35, map: dotTex, color: 0x9a8676, transparent: true, opacity: 0.22, depthWrite: false }));
 smoke.frustumCulled = false; scene.add(smoke); let smokeCursor = 0;
 
 /* ---------------- DIYAS ---------------- */
