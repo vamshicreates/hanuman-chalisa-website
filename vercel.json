@@ -1,3 +1,11 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/devotion-without-ego", "destination": "/blog/devotion-without-ego", "permanent": true },
+    { "source": "/strength-and-humility", "destination": "/blog/strength-and-humility", "permanent": true },
+    { "source": "/how-to-recite-hanuman-chalisa", "destination": "/blog/how-to-recite-hanuman-chalisa", "permanent": true },
+    { "source": "/why-hanuman-is-orange", "destination": "/blog/why-hanuman-is-orange", "permanent": true },
+    { "source": "/hanuman-the-scholar", "destination": "/blog/hanuman-the-scholar", "permanent": true },
+    { "source": "/hanuman-the-chiranjeevi", "destination": "/blog/hanuman-the-chiranjeevi", "permanent": true }
+  ]
 }

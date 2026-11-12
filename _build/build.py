@@ -4,7 +4,7 @@ from chalisa_data import ITEMS
 from content_data import BIRTH_FACTS, TIMELINE, TEMPLES_INDIA, TEMPLES_WORLD, BLOGS
 
 OUT = os.path.join(os.path.dirname(__file__), "..")
-SITE_URL = "https://hanuman-chalisa.vercel.app"
+SITE_URL = "https://hanuman-chalisa-website-kohl.vercel.app"
 e = html.escape
 
 def te(s):
@@ -223,7 +223,7 @@ def build_blog():
         label, alt = BLOG_META[slug]
         cards.append(
             f'<li class="post-card theme-{slug}">'
-            f'<a class="post-link" href="{slug}.html">'
+            f'<a class="post-link" href="../blog/{slug}.html">'
             f'<div class="post-media">'
             f'<img src="../assets/img/blog/{slug}.jpg" srcset="../assets/img/blog/{slug}-sm.jpg 688w, ../assets/img/blog/{slug}.jpg 1376w" sizes="(max-width:760px) 100vw, 520px" width="1376" height="768" alt="{e(alt)}">'
             f'</div>'
@@ -255,7 +255,7 @@ def build_blog():
         label, alt = BLOG_META[slug]
         others = "".join(
             f'<li class="theme-{s}">'
-            f'<a class="more-card" href="{s}.html">'
+            f'<a class="more-card" href="../blog/{s}.html">'
             f'<img src="../assets/img/blog/{s}-sm.jpg" width="688" height="384" alt="{e(BLOG_META[s][1])}" loading="lazy">'
             f'<span class="more-info"><span class="post-tag">{e(BLOG_META[s][0])}</span><strong>{e(tt)}</strong></span>'
             f'</a>'
@@ -266,7 +266,7 @@ def build_blog():
         body = f'''<article class="article theme-{slug}">
   <header class="article-band">
     <div class="article-in">
-      <a class="back" href="index.html">← All articles</a>
+      <a class="back" href="../blog/index.html">← All articles</a>
       <div class="article-meta"><span class="post-tag">{e(label)}</span><small class="post-time">{m} min read</small></div>
       <h1>{e(t)}</h1>
       <p class="dek">{e(d)}</p>
