@@ -35,7 +35,7 @@ def page(path, title, desc, body, body_class="inner", extra_head="", scripts="")
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="{root}assets/img/favicon.svg" type="image/svg+xml">
 {FONTS}
-<link rel="stylesheet" href="{root}assets/css/style.css?v=6">
+<link rel="stylesheet" href="{root}assets/css/style.css?v=7">
 {extra_head}
 </head>
 <body class="{body_class} s-hi">
@@ -191,6 +191,10 @@ def build_temples():
 
 # ---------- BLOG ----------
 BLOG_META = {
+    "ashta-siddhi-nav-nidhi-hanuman": (
+        "Chalisa meaning",
+        "Lord Hanuman standing on a rock holding his golden gada, with a glowing eight-petal lotus on the left and a ring of nine jewels on the right",
+    ),
     "devotion-without-ego": (
         "Devotion",
         "Lord Hanuman kneeling on a dark stone ledge, opening his chest to reveal Lord Rama and Mother Sita glowing inside his heart, with pearls and his golden gada beside him",
@@ -216,6 +220,17 @@ BLOG_META = {
         "An empty carved sacred seat draped in terracotta cloth with marigolds, an open manuscript, and a lit diya while Lord Hanuman stands behind in golden mist with folded hands",
     ),
 }
+
+def render_block(p):
+    """A block is a plain paragraph string, ("h", heading) or ("list", [(title, text), ...])."""
+    if isinstance(p, str):
+        return f"<p>{e(p)}</p>"
+    kind, val = p
+    if kind == "h":
+        return f"<h2>{e(val)}</h2>"
+    if kind == "list":
+        return '<ol class="power-list">' + "".join(f"<li><strong>{e(t)}</strong>{e(x)}</li>" for t, x in val) + "</ol>"
+    raise ValueError(kind)
 
 def build_blog():
     cards = []
@@ -262,7 +277,7 @@ def build_blog():
             f'</li>'
             for s, tt, *_ in BLOGS if s != slug
         )
-        ps = "".join(f"<p>{e(p)}</p>" for p in paras)
+        ps = "".join(render_block(p) for p in paras)
         body = f'''<article class="article theme-{slug}">
   <header class="article-band">
     <div class="article-in">

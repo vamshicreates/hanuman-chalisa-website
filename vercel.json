@@ -1,6 +1,7 @@
 {
   "cleanUrls": true,
   "redirects": [
+    { "source": "/ashta-siddhi-nav-nidhi-hanuman", "destination": "/blog/ashta-siddhi-nav-nidhi-hanuman", "permanent": true },
     { "source": "/devotion-without-ego", "destination": "/blog/devotion-without-ego", "permanent": true },
     { "source": "/strength-and-humility", "destination": "/blog/strength-and-humility", "permanent": true },
     { "source": "/how-to-recite-hanuman-chalisa", "destination": "/blog/how-to-recite-hanuman-chalisa", "permanent": true },

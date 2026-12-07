@@ -208,6 +208,12 @@ body.no-meaning .meaning{display:none}
   --post-border:rgba(122,35,70,.25);--post-shadow:rgba(122,35,70,.15);
 }
 
+.theme-ashta-siddhi-nav-nidhi-hanuman{
+  --post-accent:#0E6B72;--post-accent-2:#D9930B;--post-bg:linear-gradient(160deg,#F1FAFA 0%,#D3EEF0 100%);
+  --post-wash:radial-gradient(ellipse at 18% 0%,rgba(14,107,114,.16),transparent 54%),radial-gradient(ellipse at 85% 12%,rgba(217,147,11,.22),transparent 54%),linear-gradient(180deg,#D9F0F1 0%,#F3FBFB 76%,#FFFFFF 100%);
+  --post-border:rgba(14,107,114,.26);--post-shadow:rgba(14,107,114,.15);
+}
+
 .blog-hero{background:radial-gradient(ellipse at 15% 10%,rgba(228,86,28,.16),transparent 48%),radial-gradient(ellipse at 85% 0%,rgba(245,166,35,.32),transparent 52%),linear-gradient(180deg,#FFF2DF 0%,#FFF9F2 100%);border-bottom:1px solid rgba(245,166,35,.35)}
 .blog-grid-wrap{background:linear-gradient(180deg,#FFFDF9 0%,#FFF6EC 100%);padding:48px 0 72px}
 
@@ -242,6 +248,11 @@ body.no-meaning .meaning{display:none}
 .article-prose{max-width:680px;margin:0 auto;padding:38px 20px 0;font-family:"Charter","Bitstream Charter","Sitka Text","Cambria",Georgia,serif;color:#24140D}
 .article-prose > p{line-height:1.85;font-size:1.2rem;margin:0 0 1.45em;letter-spacing:0.005em}
 .article-prose > p:first-of-type::first-letter{font-family:var(--display);float:left;font-size:3.8rem;line-height:.85;margin:4px 12px 0 0;color:var(--post-accent)}
+.article-prose > h2{font-size:clamp(1.6rem,3.4vw,2.1rem);margin:1.7em 0 .55em;color:var(--post-accent)}
+.power-list{list-style:none;counter-reset:pw;padding:0;margin:0 0 1.7em;display:grid;gap:12px}
+.power-list li{counter-increment:pw;position:relative;padding:14px 16px 14px 62px;border-radius:12px;background:var(--post-bg);border:1px solid var(--post-border);line-height:1.65;font-size:1.1rem}
+.power-list li::before{content:counter(pw);position:absolute;left:14px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--post-accent);color:#FFFFFF;font-family:var(--display);display:grid;place-items:center;font-size:1.05rem}
+.power-list strong{display:block;font-family:var(--display);font-weight:400;font-size:1.2rem;color:var(--post-accent);margin-bottom:2px}
 .more{border-top:2px solid var(--post-border);margin-top:48px;padding-top:30px}
 .more h3{font-size:1.65rem;margin-bottom:18px}
 .more-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
